@@ -1,0 +1,1568 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Budget · Tiffany & Evan</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💑</text></svg>">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Mono:wght@300;400;500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:#0d0f14; --surface:#13161d; --surface2:#1a1e28; --border:rgba(255,255,255,0.07);
+  --gold:#c9a96e; --gold-light:#e8c98a; --emerald:#4ade9a; --sky:#60b4f0;
+  --rose:#f07070; --lavender:#a78bfa; --amber:#fbbf24; --text:#e8e8e8; --muted:#7a8099; --dim:#3a4055;
+  --tiff:#c084fc; --tiff-soft:rgba(192,132,252,0.12); --tiff-border:rgba(192,132,252,0.2);
+  --evan:#60b4f0; --evan-soft:rgba(96,180,240,0.12); --evan-border:rgba(96,180,240,0.2);
+  --joint:#a78bfa; --joint-soft:rgba(167,139,250,0.12); --joint-border:rgba(167,139,250,0.2);
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;font-weight:300;min-height:100vh;overflow-x:hidden;}
+body::before{content:'';position:fixed;inset:0;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");pointer-events:none;z-index:0;opacity:0.4;}
+.container{max-width:920px;margin:0 auto;padding:48px 24px 80px;position:relative;z-index:1;}
+
+/* TABS */
+.tabs-wrap{display:flex;justify-content:center;margin-bottom:48px;gap:4px;background:var(--surface);border:1px solid var(--border);border-radius:50px;padding:4px;width:fit-content;margin-left:auto;margin-right:auto;}
+.tab-btn{font-family:'DM Mono',monospace;font-size:11px;letter-spacing:0.15em;text-transform:uppercase;padding:10px 22px;border-radius:40px;border:none;background:transparent;color:var(--muted);cursor:pointer;transition:all 0.2s;}
+.tab-btn:hover{color:var(--text);}
+.tab-btn.active-tiff{background:var(--tiff-soft);color:var(--tiff);border:1px solid var(--tiff-border);}
+.tab-btn.active-evan{background:var(--evan-soft);color:var(--evan);border:1px solid var(--evan-border);}
+.tab-btn.active-joint{background:var(--joint-soft);color:var(--joint);border:1px solid var(--joint-border);}
+
+/* HEADER */
+.header{text-align:center;margin-bottom:52px;}
+.header-eyebrow{font-family:'DM Mono',monospace;font-size:11px;letter-spacing:0.25em;text-transform:uppercase;color:var(--gold);margin-bottom:16px;opacity:0.8;}
+.header h1{font-family:'Playfair Display',serif;font-size:clamp(32px,5vw,52px);font-weight:900;color:#fff;line-height:1.1;letter-spacing:-0.02em;}
+.header h1 span.tiff{color:var(--tiff);}
+.header h1 span.evan{color:var(--evan);}
+.header h1 span.joint{color:var(--joint);}
+.header-sub{margin-top:12px;color:var(--muted);font-size:14px;font-weight:300;}
+
+/* VIEWS */
+.view{display:none;}
+.view.active{display:block;animation:fadeUp 0.35s ease both;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(14px);}to{opacity:1;transform:translateY(0);}}
+
+/* SUMMARY HERO */
+.summary-hero{display:grid;grid-template-columns:1fr 1fr 1fr;gap:2px;border-radius:16px;overflow:hidden;margin-bottom:40px;}
+.summary-cell{background:var(--surface);padding:26px 22px;text-align:center;}
+.summary-cell:first-child{border-radius:16px 0 0 16px;}
+.summary-cell:last-child{border-radius:0 16px 16px 0;}
+.summary-label{font-size:11px;color:var(--muted);letter-spacing:0.1em;text-transform:uppercase;margin-bottom:8px;}
+.summary-amount{font-family:'DM Mono',monospace;font-size:clamp(18px,2.8vw,26px);font-weight:500;}
+.summary-amount.pos{color:var(--emerald);}
+.summary-amount.neg{color:var(--rose);}
+.summary-amount.tiff{color:var(--tiff);}
+.summary-amount.evan{color:var(--evan);}
+.summary-amount.joint{color:var(--joint);}
+.summary-note{font-size:11px;color:var(--dim);margin-top:4px;}
+@media(max-width:600px){.summary-hero{grid-template-columns:1fr;}.summary-cell:first-child{border-radius:16px 16px 0 0;}.summary-cell:last-child{border-radius:0 0 16px 16px;}}
+
+/* SECTION */
+.section{margin-bottom:44px;}
+.section-title{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:0.3em;text-transform:uppercase;color:var(--muted);margin-bottom:20px;display:flex;align-items:center;gap:12px;}
+.section-title::after{content:'';flex:1;height:1px;background:var(--border);}
+
+/* CARD */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:24px;position:relative;overflow:hidden;}
+.card::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,rgba(255,255,255,0.1),transparent);}
+
+/* EXPENSE LIST */
+.expense-list{display:flex;flex-direction:column;gap:4px;}
+.expense-row{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;border-radius:8px;transition:background 0.15s;gap:8px;}
+.expense-row:hover{background:var(--surface2);}
+.expense-name{font-size:13.5px;font-weight:400;flex:1;}
+.expense-amount{font-family:'DM Mono',monospace;font-size:13px;color:var(--rose);font-weight:500;white-space:nowrap;}
+.income-amount{font-family:'DM Mono',monospace;font-size:13px;color:var(--emerald);font-weight:500;white-space:nowrap;}
+.total-row{display:flex;justify-content:space-between;align-items:center;padding:14px;border-radius:8px;background:var(--surface2);margin-top:8px;border:1px solid var(--border);}
+.total-row span:first-child{font-weight:500;font-size:14px;}
+.total-row span:last-child{font-family:'DM Mono',monospace;font-size:15px;font-weight:500;}
+.divider{height:1px;background:var(--border);margin:8px 0;}
+
+/* DELETE + ADD BUTTONS */
+.btn-del{background:none;border:none;color:var(--dim);cursor:pointer;font-size:13px;padding:2px 5px;border-radius:4px;transition:color 0.15s;line-height:1;flex-shrink:0;}
+.btn-del:hover{color:var(--rose);}
+.btn-add-row{display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:8px;border:1px dashed var(--border);background:none;color:var(--muted);font-family:'DM Sans',sans-serif;font-size:12px;cursor:pointer;width:100%;margin-top:6px;transition:all 0.15s;}
+.btn-add-row:hover{border-color:var(--dim);color:var(--text);background:var(--surface2);}
+.btn-add-row span{font-size:16px;line-height:1;}
+
+/* INLINE ADD FORM */
+.add-form{display:none;flex-wrap:wrap;gap:6px;padding:10px 12px;border-radius:10px;background:var(--surface2);border:1px solid var(--border);margin-top:6px;animation:fadeUp 0.2s ease both;}
+.add-form.open{display:flex;}
+.add-form select,.add-form input{background:var(--bg);border:1px solid var(--border);color:var(--text);font-family:'DM Sans',sans-serif;font-size:12px;padding:6px 9px;border-radius:6px;outline:none;}
+.add-form select{width:130px;}
+.add-form input[type=text]{flex:1;min-width:120px;}
+.add-form input[type=number]{width:100px;font-family:'DM Mono',monospace;}
+.add-form-btns{display:flex;gap:6px;}
+.add-form-btns button{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:0.08em;padding:6px 12px;border-radius:6px;cursor:pointer;border:1px solid;transition:all 0.15s;}
+.btn-confirm{background:rgba(74,222,154,0.1);border-color:rgba(74,222,154,0.25);color:var(--emerald);}
+.btn-confirm:hover{background:rgba(74,222,154,0.2);}
+.btn-cancel{background:none;border-color:var(--border);color:var(--muted);}
+.btn-cancel:hover{color:var(--text);}
+
+/* BADGE */
+.badge{font-size:10px;background:rgba(251,191,36,0.12);color:var(--amber);border:1px solid rgba(251,191,36,0.2);padding:1px 6px;border-radius:4px;margin-left:8px;font-family:'DM Mono',monospace;vertical-align:middle;}
+.badge-diesel{background:rgba(96,180,240,0.1);color:var(--sky);border-color:rgba(96,180,240,0.2);}
+
+/* ACCOUNT CARDS */
+.account-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px;}
+@media(max-width:550px){.account-grid{grid-template-columns:1fr;}}
+.account-card{border-radius:16px;padding:22px 22px 20px;position:relative;overflow:hidden;border:1px solid transparent;}
+.account-card::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;}
+.account-card .emoji{font-size:22px;margin-bottom:12px;display:block;}
+.account-card .ac-name{font-family:'Playfair Display',serif;font-size:18px;font-weight:700;margin-bottom:4px;}
+.account-card .ac-bank{font-size:10px;letter-spacing:0.15em;text-transform:uppercase;color:var(--muted);margin-bottom:16px;}
+.account-card .ac-amount{font-family:'DM Mono',monospace;font-size:24px;font-weight:500;margin-bottom:4px;}
+.account-card .ac-amount small{font-size:14px;font-weight:300;}
+.account-card .ac-desc{font-size:12px;color:var(--muted);margin-top:12px;line-height:1.5;}
+.account-card .ac-usage{margin-top:14px;padding-top:14px;border-top:1px solid rgba(255,255,255,0.06);font-size:12px;line-height:1.7;color:var(--text);opacity:0.8;}
+.account-card.full{grid-column:1/-1;}
+.ac-tiff{background:linear-gradient(135deg,#1a1228,#130d20);border-color:var(--tiff-border);}
+.ac-tiff::before{background:linear-gradient(90deg,transparent,rgba(192,132,252,0.3),transparent);}
+.ac-tiff .ac-amount{color:var(--tiff);} .ac-tiff .ac-name{color:var(--tiff);}
+.ac-evan{background:linear-gradient(135deg,#121a24,#0e1520);border-color:var(--evan-border);}
+.ac-evan::before{background:linear-gradient(90deg,transparent,rgba(96,180,240,0.3),transparent);}
+.ac-evan .ac-amount{color:var(--evan);} .ac-evan .ac-name{color:var(--evan);}
+.ac-joint{background:linear-gradient(135deg,#1a1528,#13101f);border-color:var(--joint-border);}
+.ac-joint::before{background:linear-gradient(90deg,transparent,rgba(167,139,250,0.3),transparent);}
+.ac-joint .ac-amount{color:var(--joint);} .ac-joint .ac-name{color:var(--joint);}
+
+/* DIESEL BANNER */
+.diesel-banner{background:linear-gradient(135deg,rgba(96,180,240,0.08),rgba(96,180,240,0.03));border:1px solid rgba(96,180,240,0.2);border-radius:12px;padding:16px 20px;display:flex;align-items:center;gap:16px;margin-bottom:20px;flex-wrap:wrap;}
+.diesel-banner .diesel-icon{font-size:24px;}
+.diesel-banner .diesel-info{flex:1;min-width:180px;}
+.diesel-banner .diesel-price{font-family:'DM Mono',monospace;font-size:22px;font-weight:500;color:var(--sky);}
+.diesel-banner .diesel-label{font-size:11px;color:var(--muted);letter-spacing:0.1em;text-transform:uppercase;margin-bottom:2px;}
+.diesel-banner .diesel-calc{font-size:12px;color:var(--muted);margin-top:4px;}
+.diesel-banner .diesel-calc strong{color:var(--text);}
+.diesel-dot{width:8px;height:8px;border-radius:50%;background:var(--sky);display:inline-block;margin-right:6px;animation:pulse 2s ease-in-out infinite;}
+@keyframes pulse{0%,100%{opacity:1;}50%{opacity:0.3;}}
+@keyframes spin{from{transform:rotate(0deg);}to{transform:rotate(360deg);}}
+.btn-refresh{background:rgba(96,180,240,0.08);border:1px solid rgba(96,180,240,0.2);color:var(--sky);font-family:'DM Mono',monospace;font-size:10px;letter-spacing:0.1em;padding:7px 14px;border-radius:20px;cursor:pointer;white-space:nowrap;transition:all 0.2s;display:flex;align-items:center;gap:6px;}
+.btn-refresh:hover{background:rgba(96,180,240,0.15);}
+.btn-refresh:disabled{opacity:0.5;cursor:not-allowed;}
+.refresh-icon{display:inline-block;transition:transform 0.2s;}
+.spinning{animation:spin 0.8s linear infinite;}
+
+/* EPARGNE */
+.epargne-bar-wrap{background:var(--surface2);border-radius:8px;height:10px;overflow:hidden;margin:14px 0 6px;position:relative;}
+.epargne-bar{height:100%;border-radius:8px;background:linear-gradient(90deg,var(--joint),#c4b0ff);transition:width 0.6s;}
+.epargne-meta{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);}
+
+/* RULE CARD */
+.rule-card{background:linear-gradient(135deg,rgba(201,169,110,0.05),transparent);border:1px solid rgba(201,169,110,0.12);border-radius:12px;padding:16px 18px;margin-bottom:10px;}
+.rule-card h4{font-size:13px;font-weight:500;color:var(--gold-light);margin-bottom:6px;}
+.rule-card p{font-size:12.5px;line-height:1.6;color:var(--muted);}
+
+/* TIPS */
+.tips-list{display:flex;flex-direction:column;gap:12px;}
+.tip{display:flex;gap:14px;align-items:flex-start;}
+.tip-num{font-family:'DM Mono',monospace;font-size:11px;color:var(--gold);background:rgba(201,169,110,0.1);border:1px solid rgba(201,169,110,0.15);width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px;}
+.tip-text{font-size:13.5px;line-height:1.6;color:var(--text);opacity:0.85;}
+.tip-text strong{color:var(--text);opacity:1;font-weight:500;}
+
+/* REPARTITION */
+.repartition-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:16px;}
+@media(max-width:500px){.repartition-grid{grid-template-columns:1fr 1fr;}}
+.repartition-cell{background:var(--surface2);border-radius:12px;padding:16px 14px;text-align:center;}
+.repartition-cell .rc-label{font-size:11px;color:var(--muted);margin-bottom:6px;}
+.repartition-cell .rc-val{font-family:'DM Mono',monospace;font-size:18px;font-weight:500;}
+
+/* DISPO HIGHLIGHT */
+.dispo-highlight{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;border-radius:8px;margin-top:6px;}
+
+/* FOOTER */
+.footer{text-align:center;margin-top:64px;padding-top:32px;border-top:1px solid var(--border);}
+.footer p{font-size:12px;color:var(--dim);line-height:1.9;}
+.footer strong{color:var(--muted);}
+
+/* MONTH NAV */
+.month-nav{display:flex;align-items:center;justify-content:center;gap:12px;margin-bottom:36px;flex-wrap:wrap;}
+.month-label{font-family:'DM Mono',monospace;font-size:13px;font-weight:500;color:var(--text);letter-spacing:0.05em;min-width:120px;text-align:center;}
+.btn-month{background:var(--surface);border:1px solid var(--border);color:var(--muted);font-family:'DM Mono',monospace;font-size:11px;padding:8px 14px;border-radius:8px;cursor:pointer;transition:all 0.15s;}
+.btn-month:hover{border-color:var(--dim);color:var(--text);}
+.btn-month:disabled{opacity:0.3;cursor:not-allowed;}
+.btn-next-month{background:var(--joint-soft);border:1px solid var(--joint-border);color:var(--joint);font-family:'DM Mono',monospace;font-size:11px;letter-spacing:0.08em;padding:8px 16px;border-radius:8px;cursor:pointer;transition:all 0.15s;}
+.btn-next-month:hover{background:rgba(167,139,250,0.2);}
+
+/* MODAL */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.7);z-index:100;align-items:center;justify-content:center;animation:fadeUp 0.2s ease;}
+.modal-overlay.open{display:flex;}
+.modal{background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:32px;max-width:480px;width:90%;position:relative;}
+.modal::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,rgba(167,139,250,0.4),transparent);border-radius:20px 20px 0 0;}
+.modal h3{font-family:'Playfair Display',serif;font-size:22px;font-weight:700;color:var(--joint);margin-bottom:8px;}
+.modal p{font-size:13px;color:var(--muted);margin-bottom:22px;line-height:1.6;}
+.modal-field{margin-bottom:16px;}
+.modal-field label{display:block;font-size:11px;color:var(--muted);letter-spacing:0.1em;text-transform:uppercase;margin-bottom:7px;}
+.modal-field input{width:100%;background:var(--surface2);border:1px solid var(--border);color:var(--text);font-family:'DM Mono',monospace;font-size:14px;padding:10px 14px;border-radius:10px;outline:none;}
+.modal-field input:focus{border-color:var(--joint-border);}
+.modal-field textarea{width:100%;background:var(--surface2);border:1px solid var(--border);color:var(--text);font-family:'DM Sans',sans-serif;font-size:13px;padding:10px 14px;border-radius:10px;outline:none;resize:vertical;min-height:80px;line-height:1.6;}
+.modal-field textarea:focus{border-color:var(--joint-border);}
+.modal-btns{display:flex;gap:10px;margin-top:22px;}
+.modal-btns button{flex:1;padding:11px;border-radius:10px;cursor:pointer;font-family:'DM Mono',monospace;font-size:11px;letter-spacing:0.1em;border:1px solid;transition:all 0.15s;}
+.btn-modal-ok{background:var(--joint-soft);border-color:var(--joint-border);color:var(--joint);}
+.btn-modal-ok:hover{background:rgba(167,139,250,0.22);}
+.btn-modal-cancel{background:none;border-color:var(--border);color:var(--muted);}
+.btn-modal-cancel:hover{color:var(--text);}
+
+/* HISTORY */
+.history-card{background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:16px 18px;margin-bottom:10px;cursor:pointer;transition:border-color 0.15s;}
+.history-card:hover{border-color:var(--dim);}
+.history-card .hc-month{font-family:'DM Mono',monospace;font-size:12px;color:var(--joint);margin-bottom:6px;}
+.history-card .hc-solde{font-family:'DM Mono',monospace;font-size:18px;font-weight:500;color:var(--text);}
+.history-card .hc-note{font-size:12px;color:var(--muted);margin-top:6px;line-height:1.5;}
+.history-card .hc-epargne{font-size:11px;color:var(--emerald);margin-top:4px;}
+
+/* FIREBASE SYNC */
+.sync-indicator{display:flex;align-items:center;gap:6px;font-family:'DM Mono',monospace;font-size:10px;color:var(--muted);letter-spacing:0.08em;}
+.sync-dot{width:7px;height:7px;border-radius:50%;background:var(--dim);flex-shrink:0;transition:background 0.3s;}
+.sync-dot.synced{background:var(--emerald);animation:pulse 3s ease-in-out infinite;}
+.sync-dot.syncing{background:var(--amber);animation:pulse 0.5s ease-in-out infinite;}
+.sync-dot.error{background:var(--rose);}
+
+/* AUTH SCREEN */
+.auth-screen{position:fixed;inset:0;background:var(--bg);z-index:999;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:0;}
+.auth-loader{width:48px;height:48px;border:3px solid var(--border);border-top-color:var(--joint);border-radius:50%;animation:spin 1s linear infinite;margin-bottom:24px;}
+.auth-box{background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:40px 36px;max-width:380px;width:90%;text-align:center;position:relative;overflow:hidden;}
+.auth-box::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,rgba(167,139,250,0.5),transparent);}
+.auth-box h2{font-family:'Playfair Display',serif;font-size:26px;font-weight:900;color:#fff;margin-bottom:8px;}
+.auth-box p{font-size:13px;color:var(--muted);margin-bottom:28px;line-height:1.6;}
+.btn-google{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;padding:13px 20px;background:#fff;border:none;border-radius:12px;font-family:'DM Sans',sans-serif;font-size:14px;font-weight:500;color:#1f1f1f;cursor:pointer;transition:all 0.2s;}
+.btn-google:hover{background:#f0f0f0;transform:translateY(-1px);}
+.btn-google svg{width:20px;height:20px;flex-shrink:0;}
+.auth-denied{color:var(--rose);font-size:13px;margin-top:16px;display:none;}
+
+/* AUTH SCREEN */
+.auth-overlay{position:fixed;inset:0;background:var(--bg);z-index:999;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:0;}
+.auth-spinner{width:36px;height:36px;border:2px solid var(--border);border-top-color:var(--joint);border-radius:50%;animation:spin 1s linear infinite;margin-bottom:16px;}
+.auth-box{background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:40px 36px;max-width:380px;width:90%;text-align:center;position:relative;overflow:hidden;}
+.auth-box::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,rgba(167,139,250,0.4),transparent);}
+.auth-box h2{font-family:'Playfair Display',serif;font-size:26px;font-weight:900;color:#fff;margin-bottom:8px;}
+.auth-box p{font-size:13px;color:var(--muted);margin-bottom:28px;line-height:1.6;}
+.btn-google{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;padding:13px 20px;background:#fff;border:none;border-radius:12px;cursor:pointer;font-family:'DM Sans',sans-serif;font-size:14px;font-weight:500;color:#3c4043;transition:box-shadow 0.2s;}
+.btn-google:hover{box-shadow:0 4px 16px rgba(0,0,0,0.3);}
+.btn-google svg{flex-shrink:0;}
+.auth-error{margin-top:16px;font-size:12px;color:var(--rose);display:none;}
+</style>
+
+  <!-- Firebase -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+    import { getDatabase, ref, onValue, set } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+    import { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyAl442ke90Mzt0eXnC8s8C3ORHAApJqGvc",
+      authDomain: "budget-4108f.firebaseapp.com",
+      databaseURL: "https://budget-4108f-default-rtdb.europe-west1.firebasedatabase.app",
+      projectId: "budget-4108f",
+      storageBucket: "budget-4108f.firebasestorage.app",
+      messagingSenderId: "545361967089",
+      appId: "1:545361967089:web:fe02e1879ed646d39c7650"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+    const auth = getAuth(app);
+    const provider = new GoogleAuthProvider();
+    const dataRef = ref(db, 'budget');
+
+    // ── Authorized emails (add Evan's email here too) ──
+    const ALLOWED_EMAILS = [
+      "clav.tiffany@gmail.com",
+      "evan.iacono57@gmail.com"
+    ];
+
+    window._fbRef = dataRef;
+    window._fbSet = set;
+    window._fbOnValue = onValue;
+    window._fbReady = true;
+
+    // Sign in with Google popup
+    window.signOutUser = async () => { await signOut(auth); };
+
+    window.signInWithGoogle = async () => {
+      try {
+        await signInWithPopup(auth, provider);
+      } catch(e) {
+        console.error('Sign in error', e);
+      }
+    };
+
+    // Sign out
+    window.signOut = () => signOut(auth);
+
+    // Auth state listener
+    onAuthStateChanged(auth, (user) => {
+      const authScreen = document.getElementById('auth-screen');
+      const authLoading = document.getElementById('auth-loading');
+      const authBox = document.getElementById('auth-box');
+      const authDenied = document.getElementById('auth-denied');
+      const mainContainer = document.getElementById('main-container');
+
+      if (user) {
+        // Check if email is allowed (if list is empty, allow all)
+        const isAllowed = ALLOWED_EMAILS.length === 0 || ALLOWED_EMAILS.includes(user.email);
+
+        if (isAllowed) {
+          // ✅ Authorized — show app
+          authScreen.style.display = 'none';
+          mainContainer.style.display = 'block';
+
+          // Update user display
+          const userEl = document.getElementById('user-display');
+          if (userEl) {
+            document.getElementById('user-name').textContent = user.displayName || user.email;
+            userEl.style.display = 'flex';
+          }
+
+          // Start Firebase data listener
+          window.dispatchEvent(new Event('firebase-listen'));
+
+        } else {
+          // ⛔ Not authorized — show denied message, keep loading screen
+          authLoading.style.display = 'none';
+          authBox.style.display = 'block';
+          authDenied.style.display = 'block';
+          mainContainer.style.display = 'none';
+          signOut(auth);
+        }
+      } else {
+        // Not logged in — show login box (stop infinite loader)
+        authLoading.style.display = 'none';
+        authBox.style.display = 'block';
+        authDenied.style.display = 'none';
+        mainContainer.style.display = 'none';
+      }
+    });
+
+    // Start Firebase data listener
+    window.addEventListener('firebase-listen', () => {
+      onValue(dataRef, (snapshot) => {
+        const data = snapshot.val();
+        if (!data) return;
+        window._fbLoading = true;
+        try {
+          if (data.state) Object.assign(window._state, data.state);
+          if (data.lists) {
+            Object.keys(data.lists).forEach(k => {
+              if (window._lists[k] !== undefined) window._lists[k] = data.lists[k];
+            });
+          }
+          if (data.mouvements) { window._mouvements = data.mouvements; }
+          else { window._mouvements = []; }
+          if (data.monthHistory) { window._monthHistory = data.monthHistory; }
+          else { window._monthHistory = []; }
+          if (data.currentMonthDate) Object.assign(window._currentMonthDate, data.currentMonthDate);
+          if (data.DIESEL_PRICE) window._DIESEL_PRICE = data.DIESEL_PRICE;
+          if (data.nextId) window._nextId = data.nextId;
+        } catch(e) { console.error('Firebase load error', e); }
+        window._fbLoading = false;
+        if (window.renderFromFb) {
+          window.renderFromFb();
+        } else if (window.renderAll) {
+          window.renderAll();
+        }
+        window._fbInitialized = true;
+      });
+    });
+  </script>
+</head>
+<body>
+
+<!-- AUTH SCREEN — shown until authenticated -->
+<div id="auth-screen" class="auth-screen">
+  <div id="auth-loading" style="text-align:center;">
+    <div class="auth-loader"></div>
+    <div style="font-family:'DM Mono',monospace;font-size:11px;color:var(--dim);letter-spacing:0.15em;">CHARGEMENT…</div>
+  </div>
+  <div id="auth-box" class="auth-box" style="display:none;">
+    <div style="font-size:36px;margin-bottom:16px;">💑</div>
+    <h2>Budget Tiffany & Evan</h2>
+    <p>Connecte-toi avec ton compte Google pour accéder au budget.</p>
+    <button class="btn-google" onclick="signInWithGoogle()">
+      <svg viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.18 1.48-4.97 2.31-8.16 2.31-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/><path fill="none" d="M0 0h48v48H0z"/></svg>
+      Continuer avec Google
+    </button>
+    <div class="auth-denied" id="auth-denied">⛔ Accès refusé. Ce budget est privé.</div>
+  </div>
+</div>
+
+<div class="container" id="main-container" style="display:none;">
+
+  <div class="header">
+    <div class="header-eyebrow">Budget Foyer · Mai 2026</div>
+    <h1 id="main-title">Budget<br><span class="tiff">Tiffany</span> &amp; <span class="evan">Evan</span></h1>
+    <div class="header-sub" id="main-sub">Sélectionne une vue ci-dessous</div>
+  </div>
+
+  <!-- MONTH NAV -->
+  <div class="month-nav">
+    <button class="btn-month" id="btn-prev-month" onclick="goMonth(-1)" disabled>◀ Mois préc.</button>
+    <div class="month-label" id="current-month-label">Mai 2026</div>
+    <button class="btn-month" id="btn-next-month-nav" onclick="goMonth(1)" disabled>Mois suiv. ▶</button>
+    <button class="btn-next-month" onclick="openNextMonthModal()">＋ Passer au mois suivant</button>
+  </div>
+
+  <!-- MODAL PASSAGE AU MOIS SUIVANT -->
+  <div class="modal-overlay" id="modal-next-month">
+    <div class="modal">
+      <h3>Nouveau mois 💜</h3>
+      <p>Le mois en cours sera archivé. Renseigne le solde Revolut réel au début du nouveau mois, et les dépenses exceptionnelles s'il y en a.</p>
+      <div class="modal-field">
+        <label>Nouveau solde Revolut (€)</label>
+        <input type="number" id="modal-new-solde" placeholder="Ex : 1012.19" min="0" step="0.01">
+      </div>
+      <div class="modal-field">
+        <label>Dépenses exceptionnelles ce mois (optionnel)</label>
+        <textarea id="modal-exceptional" placeholder="Ex : Vétérinaire 180 € · Réparation voiture 250 €"></textarea>
+      </div>
+      <div class="modal-btns">
+        <button class="btn-modal-cancel" onclick="closeNextMonthModal()">Annuler</button>
+        <button class="btn-modal-ok" onclick="confirmNextMonth()">✓ Archiver &amp; passer au suivant</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SYNC INDICATOR + USER -->
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:28px;flex-wrap:wrap;gap:10px;">
+    <div id="user-display" style="display:none;align-items:center;gap:8px;font-size:12px;color:var(--muted);">
+      <span style="width:26px;height:26px;background:var(--joint-soft);border:1px solid var(--joint-border);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;">👤</span>
+      <span id="user-name"></span>
+      <button onclick="window.signOut()" style="background:none;border:1px solid var(--border);color:var(--dim);font-family:'DM Mono',monospace;font-size:10px;padding:3px 8px;border-radius:6px;cursor:pointer;transition:all 0.15s;" onmouseover="this.style.color='var(--rose)'" onmouseout="this.style.color='var(--dim)'">Déconnexion</button>
+    </div>
+    <div class="sync-indicator">
+      <div class="sync-dot" id="sync-dot"></div>
+      <span id="sync-label">Connexion…</span>
+    </div>
+  </div>
+
+  <!-- TABS -->
+  <div class="tabs-wrap">
+    <button class="tab-btn" id="tab-tiff" onclick="switchView('tiff')">🐱 Tiffany</button>
+    <button class="tab-btn" id="tab-evan" onclick="switchView('evan')">🎮 Evan</button>
+    <button class="tab-btn" id="tab-joint" onclick="switchView('joint')">💑 Compte Joint</button>
+  </div>
+
+  <!-- ═══════════════════════════════════ TIFFANY ═══════════════════════════════════ -->
+  <div class="view" id="view-tiff">
+
+    <!-- DIESEL BANNER -->
+    <div class="diesel-banner">
+      <div class="diesel-icon">⛽</div>
+      <div class="diesel-info">
+        <div class="diesel-label"><span class="diesel-dot"></span>Diesel Luxembourg · Prix officiel</div>
+        <div class="diesel-price" id="diesel-price-display">1,912 €/L</div>
+        <div class="diesel-calc" id="diesel-calc-display">45 L × 3 pleins + 30 € = <strong id="diesel-monthly-display">~288,12 €</strong>/mois · petrol.lu</div>
+      </div>
+      <button class="btn-refresh" id="diesel-refresh-btn" onclick="refreshDiesel()">
+        <span class="refresh-icon" id="diesel-refresh-icon">↻</span> Rafraîchir
+      </button>
+    </div>
+
+    <!-- SUMMARY TIFFANY -->
+    <div class="summary-hero">
+      <div class="summary-cell">
+        <div class="summary-label">Revenus nets</div>
+        <div class="summary-amount pos" id="t-sum-revenus">853,65 €</div>
+        <div class="summary-note">Salaire net</div>
+      </div>
+      <div class="summary-cell">
+        <div class="summary-label">Charges fixes</div>
+        <div class="summary-amount neg" id="t-sum-charges">—</div>
+        <div class="summary-note" id="t-sum-charges-note">postes de dépenses</div>
+      </div>
+      <div class="summary-cell">
+        <div class="summary-label">Disponible</div>
+        <div class="summary-amount tiff" id="t-sum-dispo">—</div>
+        <div class="summary-note">Budget libre</div>
+      </div>
+    </div>
+
+    <!-- REVENUS TIFFANY -->
+    <div class="section">
+      <div class="section-title">Revenus mensuels</div>
+      <div class="card">
+        <div class="expense-list" id="t-revenus-list"></div>
+        <button class="btn-add-row" onclick="openAddForm('t-revenus','income')"><span>＋</span> Ajouter un revenu</button>
+        <div class="add-form" id="add-form-t-revenus">
+          <select id="cat-t-revenus"><option value="💶 Salaire">💶 Salaire</option><option value="🎁 Prime">🎁 Prime</option><option value="🏛️ Aide">🏛️ Aide</option><option value="💰 Autre">💰 Autre</option></select>
+          <input type="text" id="lbl-t-revenus" placeholder="Description…">
+          <input type="number" id="amt-t-revenus" placeholder="Montant €" min="0" step="0.01">
+          <div class="add-form-btns">
+            <button class="btn-confirm" onclick="confirmAdd('t-revenus','income')">✓ OK</button>
+            <button class="btn-cancel" onclick="closeAddForm('t-revenus')">✕</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CHARGES TIFFANY -->
+    <div class="section">
+      <div class="section-title">Charges fixes</div>
+      <div class="card">
+        <div class="expense-list" id="t-charges-list"></div>
+        <button class="btn-add-row" onclick="openAddForm('t-charges','expense')"><span>＋</span> Ajouter une charge</button>
+        <div class="add-form" id="add-form-t-charges">
+          <select id="cat-t-charges"><option value="🏠 Logement">🏠 Logement</option><option value="⛽ Transport">⛽ Transport</option><option value="🛡️ Assurance">🛡️ Assurance</option><option value="🏋️ Sport">🏋️ Sport</option><option value="🎭 Loisirs">🎭 Loisirs</option><option value="🛒 Courses">🛒 Courses</option><option value="🤝 Épargne joint">🤝 Épargne joint</option><option value="💸 Autre">💸 Autre</option></select>
+          <input type="text" id="lbl-t-charges" placeholder="Description…">
+          <input type="number" id="amt-t-charges" placeholder="Montant €" min="0" step="0.01">
+          <div class="add-form-btns">
+            <button class="btn-confirm" onclick="confirmAdd('t-charges','expense')">✓ OK</button>
+            <button class="btn-cancel" onclick="closeAddForm('t-charges')">✕</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TICKETS RESTAURANT -->
+    <div class="section">
+      <div class="section-title">Tickets Restaurant</div>
+      <div class="card">
+        <div style="font-size:13px;color:var(--muted);margin-bottom:16px;line-height:1.6;">
+          Tes 143 € de tickets constituent un <strong style="color:var(--text);">budget alimentaire parallèle</strong> qui ne passe pas par ton compte bancaire.
+        </div>
+        <div class="expense-list">
+          <div class="expense-row">
+            <span class="expense-name">🛒 Courses communes (totalité)</span>
+            <span style="font-family:'DM Mono',monospace;font-size:13px;color:var(--emerald);">~143 €</span>
+          </div>
+          <div class="total-row">
+            <span>Total tickets restaurant</span>
+            <span style="color:var(--emerald);">~143 €</span>
+          </div>
+        </div>
+        <div style="margin-top:14px;padding:12px 14px;background:var(--surface2);border-radius:8px;font-size:12.5px;color:var(--muted);line-height:1.6;">
+          💡 Les courses communes (~250 €/mois) : ~143 € TR (Tiffany) + ~100 € cash (Evan) = ≈ 243 € + petits compléments.
+        </div>
+      </div>
+    </div>
+
+    <!-- COMPTE TIFFANY -->
+    <div class="section">
+      <div class="section-title">Ton compte perso</div>
+      <div class="account-grid">
+        <div class="account-card ac-tiff full">
+          <span class="emoji">🐱</span>
+          <div class="ac-name">Compte Tiffany</div>
+          <div class="ac-bank">Compte courant perso</div>
+          <div class="ac-amount" id="t-account-dispo">— <small>/ mois libre</small></div>
+          <div class="ac-desc">Après toutes tes charges et ta participation au compte joint, voici ton budget libre mensuel.</div>
+          <div class="ac-usage">
+            ⛽ <strong>Essence :</strong> calculée au prix réel du Luxembourg<br>
+            🦷 <strong>Parodontiste (mai) :</strong> 250 € → sur le compte joint (CAF)<br>
+            🎫 <strong>Courses :</strong> couvertes intégralement par tes tickets restaurant
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">À retenir</div>
+      <div class="rule-card"><h4>🦷 RDV parodontiste — 12 mai</h4><p>250 € → à prélever sur le compte joint Revolut. La CAF (331 €) arrive et couvre largement.</p></div>
+      <div class="rule-card"><h4>⛽ Prix diesel variable</h4><p>Le prix au Luxembourg est fixé officiellement. Le bouton "Rafraîchir" vérifie le dernier prix connu depuis petrol.lu. Si le prix change, le calcul se met à jour automatiquement.</p></div>
+      <div class="rule-card"><h4>🐱 Budget serré mais équilibré</h4><p>Les tickets restaurant compensent beaucoup — ils représentent ~17 % de ton revenu effectif total.</p></div>
+    </div>
+
+  </div><!-- /view-tiff -->
+
+
+  <!-- ═══════════════════════════════════ EVAN ═══════════════════════════════════ -->
+  <div class="view" id="view-evan">
+
+    <div class="summary-hero">
+      <div class="summary-cell">
+        <div class="summary-label">Revenus nets</div>
+        <div class="summary-amount pos" id="e-sum-revenus">1 550,00 €</div>
+        <div class="summary-note">Salaire net</div>
+      </div>
+      <div class="summary-cell">
+        <div class="summary-label">Charges fixes</div>
+        <div class="summary-amount neg" id="e-sum-charges">—</div>
+        <div class="summary-note" id="e-sum-charges-note">postes de dépenses</div>
+      </div>
+      <div class="summary-cell">
+        <div class="summary-label">Disponible</div>
+        <div class="summary-amount evan" id="e-sum-dispo">—</div>
+        <div class="summary-note">Budget libre</div>
+      </div>
+    </div>
+
+    <!-- REVENUS EVAN -->
+    <div class="section">
+      <div class="section-title">Revenus mensuels</div>
+      <div class="card">
+        <div class="expense-list" id="e-revenus-list"></div>
+        <button class="btn-add-row" onclick="openAddForm('e-revenus','income')"><span>＋</span> Ajouter un revenu</button>
+        <div class="add-form" id="add-form-e-revenus">
+          <select id="cat-e-revenus"><option value="💶 Salaire">💶 Salaire</option><option value="🎁 Prime">🎁 Prime</option><option value="🏛️ Aide">🏛️ Aide</option><option value="💰 Autre">💰 Autre</option></select>
+          <input type="text" id="lbl-e-revenus" placeholder="Description…">
+          <input type="number" id="amt-e-revenus" placeholder="Montant €" min="0" step="0.01">
+          <div class="add-form-btns">
+            <button class="btn-confirm" onclick="confirmAdd('e-revenus','income')">✓ OK</button>
+            <button class="btn-cancel" onclick="closeAddForm('e-revenus')">✕</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CHARGES EVAN -->
+    <div class="section">
+      <div class="section-title">Charges fixes</div>
+      <div class="card">
+        <div class="expense-list" id="e-charges-list"></div>
+        <button class="btn-add-row" onclick="openAddForm('e-charges','expense')"><span>＋</span> Ajouter une charge</button>
+        <div class="add-form" id="add-form-e-charges">
+          <select id="cat-e-charges"><option value="🏠 Logement">🏠 Logement</option><option value="⛽ Transport">⛽ Transport</option><option value="🛡️ Assurance">🛡️ Assurance</option><option value="📱 Téléphone">📱 Téléphone</option><option value="📡 Internet">📡 Internet</option><option value="🎵 Abonnement">🎵 Abonnement</option><option value="🎭 Loisirs">🎭 Loisirs</option><option value="🛒 Courses">🛒 Courses</option><option value="🤝 Épargne joint">🤝 Épargne joint</option><option value="💸 Autre">💸 Autre</option></select>
+          <input type="text" id="lbl-e-charges" placeholder="Description…">
+          <input type="number" id="amt-e-charges" placeholder="Montant €" min="0" step="0.01">
+          <div class="add-form-btns">
+            <button class="btn-confirm" onclick="confirmAdd('e-charges','expense')">✓ OK</button>
+            <button class="btn-cancel" onclick="closeAddForm('e-charges')">✕</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">Compte perso</div>
+      <div class="account-grid">
+        <div class="account-card ac-evan full">
+          <span class="emoji">🎮</span>
+          <div class="ac-name">Compte Evan</div>
+          <div class="ac-bank">Compte courant perso</div>
+          <div class="ac-amount" id="e-account-dispo">— <small>/ mois libre</small></div>
+          <div class="ac-desc">Après toutes les charges et la participation au compte joint, budget libre mensuel.</div>
+          <div class="ac-usage">
+            📱 <strong>Téléphone :</strong> 76,96 €/mois — 2 lignes + 2 Free Flex (Evan &amp; Tiffany)<br>
+            🛒 <strong>Courses :</strong> ~100 € en complément des TR de Tiffany<br>
+            📡 <strong>Box + Spotify :</strong> frais foyer pris en charge par Evan
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">À retenir</div>
+      <div class="rule-card"><h4>📱 Téléphone 76,96 € — deux lignes incluses</h4><p>Evan prend en charge les deux forfaits : le sien et celui de Tiffany (Free Flex × 2). C'est un effort réel à valoriser dans l'équilibre du foyer.</p></div>
+      <div class="rule-card"><h4>📡 Box + Spotify payés par Evan</h4><p>Evan prend en charge la box (29,99 €) et Spotify (17,99 €) pour le foyer — soit 47,98 € de charges mutualisées.</p></div>
+      <div class="rule-card"><h4>🎮 Marge confortable</h4><p>Evan dispose d'une bonne marge. Pense à te fixer un objectif d'épargne individuel en plus du compte joint.</p></div>
+    </div>
+
+  </div><!-- /view-evan -->
+
+
+  <!-- ═══════════════════════════════════ JOINT ═══════════════════════════════════ -->
+  <div class="view" id="view-joint">
+
+    <div class="summary-hero">
+      <div class="summary-cell">
+        <div class="summary-label">Entrées mensuelles</div>
+        <div class="summary-amount pos" id="j-sum-entrees">—</div>
+        <div class="summary-note">CAF + contributions</div>
+      </div>
+      <div class="summary-cell">
+        <div class="summary-label">Épargne mensuelle</div>
+        <div class="summary-amount joint" id="j-sum-epargne">—</div>
+        <div class="summary-note">Contributions + CAF</div>
+      </div>
+      <div class="summary-cell">
+        <div class="summary-label">Solde actuel</div>
+        <div class="summary-amount joint" id="j-solde-display">731,19 €</div>
+        <div class="summary-note">Revolut joint</div>
+      </div>
+    </div>
+
+    <!-- SOLDE ACTUEL REVOLUT -->
+    <div class="section">
+      <div class="section-title">Solde Revolut</div>
+      <div class="card">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;">
+          <div>
+            <div style="font-size:11px;color:var(--muted);letter-spacing:0.1em;text-transform:uppercase;margin-bottom:6px;">Solde actuel sur Revolut</div>
+            <div style="font-family:'DM Mono',monospace;font-size:28px;font-weight:500;color:var(--joint);" id="j-solde-display-big">731,19 €</div>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+            <input type="number" id="j-solde-input" placeholder="Nouveau solde..." min="0" step="0.01"
+              style="background:var(--surface2);border:1px solid var(--border);color:var(--text);font-family:'DM Mono',monospace;font-size:14px;padding:9px 12px;border-radius:10px;outline:none;width:160px;">
+            <button onclick="updateSolde()" style="background:var(--joint-soft);border:1px solid var(--joint-border);color:var(--joint);font-family:'DM Mono',monospace;font-size:11px;letter-spacing:0.08em;padding:10px 16px;border-radius:10px;cursor:pointer;">Mettre a jour</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MOUVEMENTS PONCTUELS -->
+    <div class="section">
+      <div class="section-title">Mouvements ponctuels · Imprévus &amp; épargne bonus</div>
+      <div class="card">
+        <div style="font-size:12.5px;color:var(--muted);line-height:1.6;margin-bottom:16px;">
+          Ajoute ici toute entrée ou sortie ponctuelle — imprévu, épargne extra, remboursement, cadeau… Le solde ajusté se calcule automatiquement.
+        </div>
+        <div id="j-mouvements-list" style="display:flex;flex-direction:column;gap:6px;margin-bottom:10px;"></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+          <select id="mvt-type" style="background:var(--surface2);border:1px solid var(--border);color:var(--text);font-family:'DM Sans',sans-serif;font-size:13px;padding:8px 10px;border-radius:8px;cursor:pointer;outline:none;">
+            <option value="plus">➕ Entrée</option>
+            <option value="minus">➖ Sortie</option>
+          </select>
+          <input id="mvt-label" type="text" placeholder="Description..." style="flex:1;min-width:130px;background:var(--surface2);border:1px solid var(--border);color:var(--text);font-family:'DM Sans',sans-serif;font-size:13px;padding:8px 12px;border-radius:8px;outline:none;">
+          <input id="mvt-amount" type="number" min="0" step="0.01" placeholder="Montant" style="width:110px;background:var(--surface2);border:1px solid var(--border);color:var(--text);font-family:'DM Mono',monospace;font-size:13px;padding:8px 10px;border-radius:8px;outline:none;">
+          <button onclick="addMouvement()" style="background:var(--joint-soft);border:1px solid var(--joint-border);color:var(--joint);font-family:'DM Mono',monospace;font-size:11px;letter-spacing:0.1em;padding:9px 16px;border-radius:8px;cursor:pointer;">Ajouter</button>
+        </div>
+        <div id="mvt-total-wrap" style="display:none;margin-top:14px;padding:12px 14px;border-radius:8px;background:var(--surface2);border:1px solid var(--border);">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span style="font-size:13px;font-weight:500;">Solde Revolut ajusté</span>
+            <span id="mvt-total" style="font-family:'DM Mono',monospace;font-size:15px;font-weight:500;color:var(--joint);">—</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ENTREES MENSUELLES RECURRENTES -->
+    <div class="section">
+      <div class="section-title">Entrées mensuelles récurrentes</div>
+      <div class="card">
+        <div style="font-size:12px;color:var(--muted);margin-bottom:14px;padding:9px 12px;background:var(--surface2);border-radius:8px;">
+          💡 Ces montants se mettent à jour automatiquement quand tu modifies les contributions dans les onglets <strong style="color:var(--tiff);">Tiffany</strong> ou <strong style="color:var(--evan);">Evan</strong>.
+        </div>
+        <div class="expense-list" id="j-entrees-list"></div>
+      </div>
+    </div>
+
+    <!-- EPARGNE -->
+    <div class="section">
+      <div class="section-title">Épargne commune</div>
+      <div class="card">
+        <div style="font-size:13px;color:var(--muted);line-height:1.65;margin-bottom:18px;">
+          L'épargne mensuelle = vos contributions (<span id="j-contribs-display">200 €</span>) + la CAF (<span id="j-caf-display">331 €</span>). La CAF ne se touche pas sauf grosse dépense.
+        </div>
+        <div class="repartition-grid">
+          <div class="repartition-cell">
+            <div class="rc-label">💜 Tiffany verse</div>
+            <div class="rc-val" style="color:var(--tiff);" id="j-tiff-contrib-cell">70 €</div>
+          </div>
+          <div class="repartition-cell">
+            <div class="rc-label">💙 Evan verse</div>
+            <div class="rc-val" style="color:var(--evan);" id="j-evan-contrib-cell">130 €</div>
+          </div>
+          <div class="repartition-cell">
+            <div class="rc-label">📈 Total épargne/mois</div>
+            <div class="rc-val" style="color:var(--joint);" id="j-total-epargne-cell">531 €</div>
+          </div>
+        </div>
+        <div style="margin-top:6px;font-size:12.5px;color:var(--muted);line-height:1.6;">
+          ℹ️ Contributions + CAF = épargne mensuelle totale. Le reste disponible en fin de mois peut être ajouté manuellement.
+        </div>
+      </div>
+    </div>
+
+    <!-- BARRE PROGRESSION -->
+    <div class="section">
+      <div class="section-title">Projection au 1er juillet 2027</div>
+      <div class="card">
+        <div style="font-size:13px;font-weight:500;margin-bottom:6px;">Progression de l'épargne</div>
+        <div style="font-size:12px;color:var(--muted);margin-bottom:14px;">Solde actuel + épargne mensuelle × mois restants jusqu'au 1er juillet 2027</div>
+        <div class="epargne-bar-wrap">
+          <div class="epargne-bar" id="j-epargne-bar" style="width:0%;"></div>
+        </div>
+        <div class="epargne-meta" style="margin-bottom:14px;">
+          <span>Maintenant : <strong id="j-bar-now">731 €</strong></span>
+          <span>Au 1er juil. 2027 : <strong id="j-bar-projection" style="color:var(--joint);">—</strong></span>
+        </div>
+        <div style="padding:12px 14px;background:var(--surface2);border-radius:8px;font-size:12.5px;color:var(--muted);line-height:1.7;">
+          📅 <strong style="color:var(--text);">Mois restants :</strong> <span id="j-mois-restants">—</span> mois<br>
+          💰 <strong style="color:var(--text);">Épargne mensuelle :</strong> <span id="j-epargne-mensuelle-display">—</span> €/mois<br>
+          🏦 <strong style="color:var(--joint);">Solde estimé au 1er juillet 2027 :</strong> <span id="j-solde-juillet2027">—</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- PLANNING MAI -->
+    <div class="section">
+      <div class="section-title" id="planning-month-title">Mai 2026 — planning détaillé</div>
+      <div class="card">
+        <div class="expense-list">
+          <div class="expense-row" style="background:rgba(167,139,250,0.05);">
+            <span class="expense-name" style="font-weight:500;">Solde de départ</span>
+            <span style="font-family:'DM Mono',monospace;font-size:14px;font-weight:500;color:var(--joint);" id="j-solde-depart">731,19 €</span>
+          </div>
+          <div class="expense-row">
+            <span class="expense-name">➕ CAF mai</span>
+            <span style="font-family:'DM Mono',monospace;font-size:13px;color:var(--emerald);">+331,00 €</span>
+          </div>
+          <div class="expense-row">
+            <span class="expense-name">➕ Contributions (<span id="j-plan-contribs">Tiff 70 + Evan 130</span>)</span>
+            <span style="font-family:'DM Mono',monospace;font-size:13px;color:var(--joint);" id="j-plan-contribs-amt">+200,00 €</span>
+          </div>
+          <div class="expense-row">
+            <span class="expense-name" id="j-paro-label">➖ Parodontiste (12 mai) <span style="font-size:11px;color:var(--muted);">· mai uniquement</span></span>
+            <span class="expense-amount">−250,00 €</span>
+          </div>
+          <div class="total-row">
+            <span>Solde fin mai estimé</span>
+            <span style="color:var(--joint);" id="j-solde-fin-mai">~1 012,19 €</span>
+          </div>
+          <div style="padding:10px 14px;border-radius:8px;background:rgba(167,139,250,0.05);border:1px dashed var(--joint-border);margin-top:6px;font-size:12px;color:var(--muted);line-height:1.6;">
+            💜 L'épargne mensuelle (<span id="j-plan-epargne">531 €</span>) reste sur le compte — elle n'est pas déduite, c'est le solde qui grossit.
+          </div>
+        </div>
+      </div>
+    </div>
+
+
+
+    <div class="section">
+      <div class="section-title">Règles du compte joint</div>
+      <div class="rule-card"><h4>🏛️ La CAF est intouchable</h4><p>La CAF reste et s'accumule. On n'y touche que pour les grosses dépenses prévues (santé, maison, urgence).</p></div>
+      <div class="rule-card"><h4>💞 Contributions asymétriques = équité</h4><p>Proportionnel à la capacité de chacun. Les montants se mettent à jour automatiquement si tu modifies ta contribution dans ton onglet perso.</p></div>
+      <div class="rule-card"><h4>📅 Revue mensuelle</h4><p>Si le compte dépasse 1 500 €, placer le surplus sur un Livret A. Si il descend sous 300 €, augmenter temporairement les contributions.</p></div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">Automatisation suggérée</div>
+      <div class="tips-list">
+        <div class="tip"><div class="tip-num">1</div><div class="tip-text"><strong>Virement auto Tiffany</strong> : <span id="tip-tiff-amt">70</span> € vers Revolut joint le jour du salaire.</div></div>
+        <div class="tip"><div class="tip-num">2</div><div class="tip-text"><strong>Virement auto Evan</strong> : <span id="tip-evan-amt">130</span> € vers Revolut joint le jour de son salaire.</div></div>
+        <div class="tip"><div class="tip-num">3</div><div class="tip-text"><strong>La CAF arrive automatiquement</strong> — vérifier qu'elle est bien créditée en début de mois.</div></div>
+        <div class="tip"><div class="tip-num">4</div><div class="tip-text"><strong>Revue mensuelle</strong> ensemble, 10 min : solde Revolut, pas de surprise.</div></div>
+      </div>
+    </div>
+
+
+    <!-- HISTORIQUE MOIS -->
+    <div class="section" id="section-history" style="display:none;">
+      <div class="section-title">Historique des mois</div>
+      <div id="history-list"></div>
+    </div>
+
+  </div><!-- /view-joint -->
+
+  <div class="footer">
+    <p><strong>Budget Tiffany &amp; Evan · Mai 2026</strong><br>Prix diesel Luxembourg · petrol.lu · Parodontiste 12 mai · Revolut joint : 731,19 €</p>
+  </div>
+
+</div><!-- /container -->
+
+<script>
+// ═══════════════════════════════════════════════════
+// PRÉ-DÉCLARATIONS WINDOW — accessibles par le module Firebase
+// ═══════════════════════════════════════════════════
+window._state = {};
+window._lists = {};
+window._mouvements = [];
+window._monthHistory = [];
+window._currentMonthDate = { year: 2026, month: 4 };
+window._DIESEL_PRICE = 1.912;
+window._nextId = 100;
+window._fbLoading = false;
+window._fbInitialized = false;
+
+// ═══════════════════════════════════════════════════
+// STATE — données de chaque liste
+// ═══════════════════════════════════════════════════
+
+// Prix diesel (petrol.lu officiel Luxembourg)
+window._DIESEL_PRICE = 1.912;
+let DIESEL_PRICE = window._DIESEL_PRICE;
+const LITRES = 45;
+const PLEINS = 3;
+const DIESEL_EXTRA = 30;
+
+function dieselMontant() { return DIESEL_PRICE * LITRES * PLEINS + DIESEL_EXTRA; }
+
+// Chaque liste = tableau d'objets {id, emoji, label, amount, locked}
+// locked = true → ligne non supprimable (diesel recalculé dynamiquement)
+
+const state = {
+  'tiff-contrib': 70,
+  'evan-contrib': 130,
+  'caf': 331,
+  'solde-joint': 731.19,
+};
+window._state = state;
+
+const lists = {
+  't-revenus': [
+    {id:1, emoji:'💶', label:'Salaire net', amount:853.65, locked:false},
+  ],
+  't-charges': [
+    {id:2, emoji:'🏠', label:'Loyer (part Tiffany)', amount:350, locked:false},
+    {id:3, emoji:'⛽', label:'Diesel Luxembourg', amount:null, locked:true, dynamic:true},
+    {id:4, emoji:'🛡️', label:'Assurance voiture', amount:81.89, locked:false},
+    {id:5, emoji:'🏋️', label:'Sport', amount:24.99, locked:false},
+    {id:6, emoji:'🤝', label:'Participation compte joint', amount:70, locked:false, jointKey:'tiff-contrib'},
+  ],
+  'e-revenus': [
+    {id:10, emoji:'💶', label:'Salaire net', amount:1550, locked:false},
+  ],
+  'e-charges': [
+    {id:11, emoji:'🏠', label:'Loyer (part Evan)', amount:500, locked:false},
+    {id:12, emoji:'⛽', label:'Essence (environ)', amount:120, locked:false},
+    {id:13, emoji:'🛡️', label:'Assurance voiture', amount:63, locked:false},
+    {id:14, emoji:'📱', label:'Téléphone (2 lignes + Free Flex)', amount:76.96, locked:false},
+    {id:15, emoji:'📡', label:'Box internet', amount:29.99, locked:false},
+    {id:16, emoji:'🎵', label:'Spotify (famille)', amount:17.99, locked:false},
+    {id:17, emoji:'🛒', label:'Courses (complément)', amount:100, locked:false},
+    {id:18, emoji:'🤝', label:'Participation compte joint', amount:130, locked:false, jointKey:'evan-contrib'},
+  ],
+  'j-entrees': [
+    {id:20, emoji:'🏛️', label:'CAF mensuelle', amount:331, locked:false, jointKey:'caf'},
+    {id:21, emoji:'💜', label:'Contribution Tiffany', amount:70, locked:false, jointKey:'tiff-contrib'},
+    {id:22, emoji:'💙', label:'Contribution Evan', amount:130, locked:false, jointKey:'evan-contrib'},
+  ],
+};
+window._lists = lists;
+
+let nextId = window._nextId;
+let mouvements = window._mouvements;
+const BASE_SOLDE_MAI = 1012.19; // 731.19 + 331 + 200 - 250
+
+// ═══════════════════════════════════════════════════
+// RENDER FUNCTIONS
+// ═══════════════════════════════════════════════════
+
+function fmt(n) { return n.toFixed(2).replace('.',','); }
+function fmtE(n) { return fmt(n) + ' €'; }
+
+function getAmount(item) {
+  if (item.dynamic) return dieselMontant();
+  return item.amount;
+}
+
+function renderList(listId) {
+  const container = document.getElementById(listId + '-list');
+  if (!container) return;
+  const items = lists[listId];
+  container.innerHTML = '';
+
+  items.forEach(item => {
+    const amt = getAmount(item);
+    const row = document.createElement('div');
+    row.className = 'expense-row';
+    row.dataset.id = item.id;
+
+    const isIncome = listId.includes('revenus') || listId === 'j-entrees';
+    const amtClass = isIncome ? 'income-amount' : 'expense-amount';
+    const sign = isIncome ? '' : '−';
+    const amtDisplay = sign + fmtE(amt);
+
+    let delBtn = '';
+    if (!item.locked) {
+      delBtn = `<button class="btn-del" onclick="deleteItem('${listId}',${item.id})" title="Supprimer">✕</button>`;
+    }
+
+    row.innerHTML = `
+      <span class="expense-name">${item.emoji} ${item.label}${item.dynamic ? ' <span class="badge badge-diesel">3 pleins + 30 €</span>' : ''}</span>
+      <span class="${amtClass}" id="item-amt-${item.id}">${amtDisplay}</span>
+      ${delBtn}`;
+    container.appendChild(row);
+  });
+
+  // total row
+  const totalDiv = document.createElement('div');
+  totalDiv.className = 'total-row';
+  const isIncome = listId.includes('revenus') || listId === 'j-entrees';
+  const total = items.reduce((s, it) => s + getAmount(it), 0);
+  const totalLabel = isIncome ? 'Total' : 'Total charges';
+  const totalColor = isIncome ? 'var(--emerald)' : 'var(--rose)';
+  totalDiv.innerHTML = `<span>${totalLabel}</span><span style="color:${totalColor};" id="total-${listId}">${isIncome ? '' : '−'}${fmtE(total)}</span>`;
+  container.appendChild(totalDiv);
+
+  // dispo row for charges
+  if (listId === 't-charges' || listId === 'e-charges') {
+    const who = listId === 't-charges' ? 'tiff' : 'evan';
+    const revenus = lists[who === 'tiff' ? 't-revenus' : 'e-revenus'].reduce((s,it)=>s+getAmount(it),0);
+    const dispo = revenus - total;
+    const color = who === 'tiff' ? 'var(--tiff)' : 'var(--evan)';
+    const border = who === 'tiff' ? 'var(--tiff-border)' : 'var(--evan-border)';
+    const bg = who === 'tiff' ? 'rgba(192,132,252,0.05)' : 'rgba(96,180,240,0.05)';
+    const emoji = who === 'tiff' ? '🐱' : '🎮';
+    const dispRow = document.createElement('div');
+    dispRow.style.cssText = `display:flex;justify-content:space-between;align-items:center;padding:12px 14px;border-radius:8px;background:${bg};border:1px dashed ${border};margin-top:6px;`;
+    dispRow.innerHTML = `<span style="color:var(--muted);font-size:12px;font-style:italic;">${emoji} Disponible libre</span><span style="font-family:'DM Mono',monospace;font-size:16px;font-weight:500;color:${color};">~${fmtE(dispo)}</span>`;
+    container.appendChild(dispRow);
+  }
+}
+
+function recalcAll() {
+  // Recalc Tiffany summary
+  const tRev = lists['t-revenus'].reduce((s,it)=>s+getAmount(it),0);
+  const tChg = lists['t-charges'].reduce((s,it)=>s+getAmount(it),0);
+  const tDispo = tRev - tChg;
+  document.getElementById('t-sum-revenus').textContent = fmtE(tRev);
+  document.getElementById('t-sum-charges').textContent = '−' + fmtE(tChg);
+  document.getElementById('t-sum-charges-note').textContent = lists['t-charges'].length + ' postes';
+  document.getElementById('t-sum-dispo').textContent = '~' + fmtE(tDispo);
+  const tAcEl = document.getElementById('t-account-dispo');
+  if(tAcEl) tAcEl.innerHTML = '~' + fmtE(tDispo) + ' <small>/ mois libre</small>';
+
+  // Recalc Evan summary
+  const eRev = lists['e-revenus'].reduce((s,it)=>s+getAmount(it),0);
+  const eChg = lists['e-charges'].reduce((s,it)=>s+getAmount(it),0);
+  const eDispo = eRev - eChg;
+  document.getElementById('e-sum-revenus').textContent = fmtE(eRev);
+  document.getElementById('e-sum-charges').textContent = '−' + fmtE(eChg);
+  document.getElementById('e-sum-charges-note').textContent = lists['e-charges'].length + ' postes';
+  document.getElementById('e-sum-dispo').textContent = '~' + fmtE(eDispo);
+  const eAcEl = document.getElementById('e-account-dispo');
+  if(eAcEl) eAcEl.innerHTML = '~' + fmtE(eDispo) + ' <small>/ mois libre</small>';
+
+  // Sync contributions from lists to state
+  lists['t-charges'].forEach(it => { if(it.jointKey === 'tiff-contrib') state['tiff-contrib'] = getAmount(it); });
+  lists['e-charges'].forEach(it => { if(it.jointKey === 'evan-contrib') state['evan-contrib'] = getAmount(it); });
+  lists['j-entrees'].forEach(it => {
+    if(it.jointKey === 'tiff-contrib') it.amount = state['tiff-contrib'];
+    if(it.jointKey === 'evan-contrib') it.amount = state['evan-contrib'];
+    if(it.jointKey === 'caf') state['caf'] = it.amount;
+  });
+
+  // Recalc Joint summary
+  const tiffC = state['tiff-contrib'];
+  const evanC = state['evan-contrib'];
+  const caf = state['caf'];
+  const totalEntrees = lists['j-entrees'].reduce((s,it)=>s+getAmount(it),0);
+  const totalEpargne = tiffC + evanC + caf;
+  const totalContribs = tiffC + evanC;
+
+  document.getElementById('j-sum-entrees').textContent = fmtE(totalEntrees);
+  document.getElementById('j-sum-epargne').textContent = fmtE(totalEpargne);
+
+  // Update contrib cells
+  document.getElementById('j-tiff-contrib-cell').textContent = fmt(tiffC) + ' €';
+  document.getElementById('j-evan-contrib-cell').textContent = fmt(evanC) + ' €';
+  document.getElementById('j-total-epargne-cell').textContent = fmt(totalEpargne) + ' €';
+  document.getElementById('j-contribs-display').textContent = fmt(totalContribs) + ' €';
+  document.getElementById('j-caf-display').textContent = fmt(caf) + ' €';
+
+  // Planning mois courant
+  document.getElementById('j-plan-contribs').textContent = 'Tiff ' + fmt(tiffC) + ' + Evan ' + fmt(evanC);
+  document.getElementById('j-plan-contribs-amt').textContent = '+' + fmtE(totalContribs);
+  const soldeFin = state['solde-joint'] + caf + totalContribs;
+  document.getElementById('j-solde-fin-mai').textContent = '~' + fmtE(soldeFin);
+  document.getElementById('j-plan-epargne').textContent = fmt(totalEpargne) + ' €';
+  // Update solde de départ label
+  const soldeDepartEl = document.querySelector('#view-joint .expense-row');
+  if (soldeDepartEl) {
+    const soldeDepartAmt = soldeDepartEl.querySelector('span:last-child');
+    const soldeDepartLbl = soldeDepartEl.querySelector('span:first-child');
+    if (soldeDepartLbl && soldeDepartAmt) {
+      soldeDepartLbl.textContent = 'Solde de départ';
+      soldeDepartAmt.textContent = fmt(state['solde-joint']) + ' €';
+    }
+  }
+  // Update planning section title dynamically
+  document.querySelectorAll('#view-joint .section-title').forEach(el => {
+    if (el.textContent.includes('planning') || el.textContent.includes('Mai') || el.textContent.includes('Juin') || el.textContent.includes('Juil') || el.textContent.includes('Août') || el.textContent.includes('Sept') || el.textContent.includes('Oct') || el.textContent.includes('Nov') || el.textContent.includes('Déc') || el.textContent.includes('Janv') || el.textContent.includes('Févr') || el.textContent.includes('Mars') || el.textContent.includes('Avr')) {
+      const after = el.querySelector('::after');
+      el.childNodes[0].textContent = (typeof monthLabel !== 'undefined' ? monthLabel(currentMonthDate) : 'Mois en cours') + ' — planning détaillé ';
+    }
+  });
+
+  // Tips
+  document.getElementById('tip-tiff-amt').textContent = fmt(tiffC);
+  document.getElementById('tip-evan-amt').textContent = fmt(evanC);
+
+  // Projection juillet 2027
+  const now = new Date(currentMonthDate.year, currentMonthDate.month, 1);
+  const target = new Date(2027, 6, 1); // 1er juillet 2027
+  const moisRestants = Math.round((target - now) / (1000 * 60 * 60 * 24 * 30.44));
+  const soldActuel = state['solde-joint'];
+  const projection = soldActuel + totalEpargne * moisRestants;
+  const maxBar = projection > soldActuel ? projection : 3000;
+  const pct = Math.min(100, (soldActuel / projection) * 100);
+
+  document.getElementById('j-solde-display').textContent = fmtE(soldActuel);
+  const bigDisp = document.getElementById('j-solde-display-big');
+  if (bigDisp) bigDisp.textContent = fmtE(soldActuel);
+  document.getElementById('j-bar-now').textContent = fmt(soldActuel) + ' €';
+  document.getElementById('j-bar-projection').textContent = fmtE(projection);
+  document.getElementById('j-mois-restants').textContent = moisRestants;
+  document.getElementById('j-epargne-mensuelle-display').textContent = fmt(totalEpargne);
+  document.getElementById('j-solde-juillet2027').textContent = fmtE(projection);
+  document.getElementById('j-epargne-bar').style.width = pct + '%';
+
+  // Diesel display
+  const dm = dieselMontant();
+  document.getElementById('diesel-price-display').textContent = DIESEL_PRICE.toFixed(3).replace('.',',') + ' €/L';
+  document.getElementById('diesel-monthly-display').textContent = '~' + fmtE(dm);
+  document.getElementById('t-diesel-row') && (document.getElementById('t-diesel-row').textContent = '−' + fmtE(dm));
+
+  // Mouvements solde ajusté
+  renderMouvements();
+}
+
+function renderAll() {
+  ['t-revenus','t-charges','e-revenus','e-charges','j-entrees'].forEach(id => renderList(id));
+  recalcAll();
+}
+
+// ═══════════════════════════════════════════════════
+// ADD / DELETE
+// ═══════════════════════════════════════════════════
+
+function openAddForm(listId, type) {
+  closeAllForms();
+  const form = document.getElementById('add-form-' + listId);
+  if (form) form.classList.add('open');
+}
+function closeAddForm(listId) {
+  const form = document.getElementById('add-form-' + listId);
+  if (form) form.classList.remove('open');
+}
+function closeAllForms() {
+  document.querySelectorAll('.add-form.open').forEach(f => f.classList.remove('open'));
+}
+
+function confirmAdd(listId, type) {
+  const cat = document.getElementById('cat-' + listId).value;
+  const lbl = document.getElementById('lbl-' + listId).value.trim();
+  const amt = parseFloat(document.getElementById('amt-' + listId).value);
+  if (!lbl || isNaN(amt) || amt <= 0) { alert('Merci de remplir la description et le montant.'); return; }
+
+  const parts = cat.split(' ');
+  const emoji = parts[0];
+  const catLabel = parts.slice(1).join(' ');
+
+  lists[listId].push({ id: nextId++, emoji, label: lbl, amount: amt, locked: false });
+  window._nextId = nextId;
+  closeAddForm(listId);
+  renderAll();
+}
+
+function deleteItem(listId, itemId) {
+  const idx = lists[listId].findIndex(it => it.id === itemId);
+  if (idx === -1) return;
+  const item = lists[listId][idx];
+  if (item.jointKey) {
+    // If it's a joint contribution, just zero it out rather than remove
+    item.amount = 0;
+  } else {
+    lists[listId].splice(idx, 1);
+  }
+  renderAll();
+}
+
+// ═══════════════════════════════════════════════════
+// MOUVEMENTS
+// ═══════════════════════════════════════════════════
+
+function addMouvement() {
+  const type = document.getElementById('mvt-type').value;
+  const label = document.getElementById('mvt-label').value.trim();
+  const amount = parseFloat(document.getElementById('mvt-amount').value);
+  if (!label || isNaN(amount) || amount <= 0) return;
+  mouvements.push({ type, label, amount });
+  document.getElementById('mvt-label').value = '';
+  document.getElementById('mvt-amount').value = '';
+  renderMouvements();
+  scheduleSave();
+}
+
+function deleteMouvement(i) {
+  mouvements.splice(i, 1);
+  renderMouvements();
+  scheduleSave();
+}
+
+
+function updateSolde() {
+  const input = document.getElementById('j-solde-input');
+  const val = parseFloat(input.value);
+  if (isNaN(val) || val < 0) {
+    input.style.borderColor = 'var(--rose)';
+    setTimeout(() => { input.style.borderColor = ''; }, 1500);
+    return;
+  }
+  state['solde-joint'] = val;
+  window._state['solde-joint'] = val;
+  input.value = '';
+  input.style.borderColor = 'var(--emerald)';
+  setTimeout(() => { input.style.borderColor = ''; }, 1000);
+  recalcAll();
+  scheduleSave();
+}
+
+function renderMouvements() {
+  const list = document.getElementById('j-mouvements-list');
+  if (!list) return;
+  list.innerHTML = '';
+  let delta = 0;
+  mouvements.forEach((m, i) => {
+    const sign = m.type === 'plus' ? 1 : -1;
+    delta += sign * m.amount;
+    const color = m.type === 'plus' ? 'var(--emerald)' : 'var(--rose)';
+    const prefix = m.type === 'plus' ? '+' : '−';
+    const row = document.createElement('div');
+    row.style.cssText = 'display:flex;justify-content:space-between;align-items:center;padding:9px 12px;border-radius:8px;background:var(--surface2);gap:10px;';
+    row.innerHTML = `<span style="font-size:13px;flex:1;">${m.label}</span><span style="font-family:'DM Mono',monospace;font-size:13px;color:${color};font-weight:500;">${prefix}${fmtE(m.amount)}</span><button onclick="deleteMouvement(${i})" class="btn-del" title="Supprimer">✕</button>`;
+    list.appendChild(row);
+  });
+  const wrap = document.getElementById('mvt-total-wrap');
+  const totalEl = document.getElementById('mvt-total');
+  if (mouvements.length > 0) {
+    wrap.style.display = 'block';
+    const newSolde = state['solde-joint'] + delta;
+    totalEl.style.color = newSolde >= 500 ? 'var(--joint)' : 'var(--rose)';
+    totalEl.textContent = '~' + fmtE(newSolde);
+  } else {
+    wrap.style.display = 'none';
+  }
+}
+
+// ═══════════════════════════════════════════════════
+// DIESEL REFRESH
+// ═══════════════════════════════════════════════════
+
+async function refreshDiesel() {
+  const btn = document.getElementById('diesel-refresh-btn');
+  const icon = document.getElementById('diesel-refresh-icon');
+  btn.disabled = true;
+  icon.classList.add('spinning');
+
+  try {
+    // Le prix luxembourgeois est fixé officiellement par le gouvernement.
+    // petrol.lu ne permet pas de requête cross-origin directe depuis le navigateur.
+    // On tente un fetch vers une API proxy, sinon on utilise le prix connu.
+    const resp = await fetch('https://api.allorigins.win/get?url=' + encodeURIComponent('https://www.petrol.lu/prix-officiels/'), { signal: AbortSignal.timeout(5000) });
+    if (resp.ok) {
+      const data = await resp.json();
+      const html = data.contents || '';
+      // Cherche un pattern comme 1,xxx ou 1.xxx pour le diesel
+      const match = html.match(/diesel[^<]*?[\s>]([1-2][,.][\d]{3})/i) || html.match(/([1-2][,.][\d]{3})[^<]*?diesel/i);
+      if (match) {
+        const prix = parseFloat(match[1].replace(',','.'));
+        if (prix > 0.5 && prix < 5) {
+          DIESEL_PRICE = prix;
+        }
+      }
+    }
+  } catch(e) {
+    // En cas d'échec réseau, on garde le prix connu — pas d'erreur affichée
+  }
+
+  icon.classList.remove('spinning');
+  btn.disabled = false;
+
+  // Flash visuel
+  const priceEl = document.getElementById('diesel-price-display');
+  priceEl.style.transition = 'opacity 0.2s';
+  priceEl.style.opacity = '0.2';
+  window._DIESEL_PRICE = DIESEL_PRICE;
+  setTimeout(() => { priceEl.style.opacity = '1'; renderAll(); }, 250);
+
+  renderAll();
+}
+
+// ═══════════════════════════════════════════════════
+// TABS
+// ═══════════════════════════════════════════════════
+
+function switchView(v) {
+  ['tiff','evan','joint'].forEach(k => {
+    document.getElementById('view-' + k).classList.remove('active');
+    document.getElementById('tab-' + k).classList.remove('active-tiff','active-evan','active-joint');
+  });
+  document.getElementById('view-' + v).classList.add('active');
+  document.getElementById('tab-' + v).classList.add('active-' + v);
+  const titles = {
+    tiff: ['Budget <span class="tiff">Tiffany</span>', 'Compte perso · Vue individuelle'],
+    evan: ['Budget <span class="evan">Evan</span>', 'Compte perso · Vue individuelle'],
+    joint: ['Compte <span class="joint">Joint</span>', 'Revolut partagé · Épargne commune'],
+  };
+  document.getElementById('main-title').innerHTML = titles[v][0];
+  document.getElementById('main-sub').textContent = titles[v][1];
+}
+
+
+// ═══════════════════════════════════════════════════
+// FIREBASE SYNC
+// ═══════════════════════════════════════════════════
+
+// State is already shared via window._ refs declared at top of script
+// Local vars point to same objects as window._ refs
+
+function setSyncStatus(status) {
+  const dot = document.getElementById('sync-dot');
+  const label = document.getElementById('sync-label');
+  if (!dot || !label) return;
+  dot.className = 'sync-dot ' + status;
+  const labels = { synced: 'Synchronisé', syncing: 'Sauvegarde…', error: 'Hors ligne', '': 'Connexion…' };
+  label.textContent = labels[status] || 'Connexion…';
+}
+
+let saveTimeout = null;
+function scheduleSave() {
+  if (window._fbLoading) return; // don't save while loading from Firebase
+  clearTimeout(saveTimeout);
+  setSyncStatus('syncing');
+  saveTimeout = setTimeout(() => {
+    if (!window._fbRef || !window._fbSet) { setSyncStatus('error'); return; }
+    // Always push latest local values to window refs before saving
+    window._state = state;
+    window._lists = lists;
+    window._mouvements = mouvements;
+    window._monthHistory = monthHistory;
+    window._currentMonthDate = currentMonthDate;
+    window._DIESEL_PRICE = DIESEL_PRICE;
+    window._nextId = nextId;
+    const payload = {
+      state,
+      lists,
+      mouvements,
+      monthHistory,
+      currentMonthDate,
+      DIESEL_PRICE,
+      nextId,
+      savedAt: new Date().toISOString(),
+    };
+    window._fbSet(window._fbRef, payload)
+      .then(() => setSyncStatus('synced'))
+      .catch(() => setSyncStatus('error'));
+  }, 800); // debounce 800ms
+}
+
+// ── Two render modes:
+// renderAll()     → called by user actions → syncs from window._ refs + saves to Firebase
+// renderFromFb()  → called by Firebase onValue → syncs from window._ refs WITHOUT saving
+
+const _origRenderAll = renderAll;
+
+function syncFromWindowRefs() {
+  // Pull latest values from shared window refs (updated by Firebase module)
+  if (window._mouvements !== mouvements) mouvements = window._mouvements;
+  if (window._monthHistory !== monthHistory) monthHistory = window._monthHistory;
+  if (window._nextId !== nextId) nextId = window._nextId;
+  if (window._DIESEL_PRICE !== DIESEL_PRICE) DIESEL_PRICE = window._DIESEL_PRICE;
+  Object.assign(state, window._state);
+  // Sync lists arrays
+  if (window._lists) {
+    Object.keys(window._lists).forEach(k => {
+      if (lists[k] !== undefined && window._lists[k] !== lists[k]) {
+        lists[k] = window._lists[k];
+      }
+    });
+  }
+}
+
+// Called by Firebase onValue — render only, NO save
+window.renderFromFb = function() {
+  syncFromWindowRefs();
+  _origRenderAll();
+  if (window.updateMonthNav) window.updateMonthNav();
+  setSyncStatus('synced');
+};
+
+// Called by user actions — render + save
+window.renderAll = function() {
+  if (window._fbLoading) {
+    // Still loading from Firebase — just render, don't save
+    _origRenderAll();
+    return;
+  }
+  syncFromWindowRefs();
+  _origRenderAll();
+  scheduleSave();
+};
+renderAll = window.renderAll;
+
+// Patch confirmNextMonth
+const _origConfirmNextMonth = confirmNextMonth;
+window.confirmNextMonth = function() {
+  _origConfirmNextMonth();
+  scheduleSave();
+};
+confirmNextMonth = window.confirmNextMonth;
+
+// ═══════════════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════════════
+
+
+// ═══════════════════════════════════════════════════
+// SYSTÈME DE MOIS
+// ═══════════════════════════════════════════════════
+
+const MONTHS_FR = ['Janvier','Février','Mars','Avril','Mai','Juin','Juillet','Août','Septembre','Octobre','Novembre','Décembre'];
+
+// Historique des mois archivés
+let monthHistory = window._monthHistory;
+
+// Mois courant (index dans l'historique ou "current")
+let currentMonthOffset = 0; // 0 = mois actuel, -1 = mois précédent archivé, etc.
+
+// Mois de départ : mai 2026
+let currentMonthDate = window._currentMonthDate; // month = 0-indexed (4 = mai)
+
+function monthLabel(d) {
+  return MONTHS_FR[d.month] + ' ' + d.year;
+}
+
+function nextMonthDate(d) {
+  let m = d.month + 1;
+  let y = d.year;
+  if (m > 11) { m = 0; y++; }
+  return { year: y, month: m };
+}
+
+function prevMonthDate(d) {
+  let m = d.month - 1;
+  let y = d.year;
+  if (m < 0) { m = 11; y--; }
+  return { year: y, month: m };
+}
+
+function updateMonthNav() {
+  document.getElementById('current-month-label').textContent = monthLabel(currentMonthDate);
+  document.getElementById('header-eyebrow') && (document.getElementById('header-eyebrow').textContent = 'Budget Foyer · ' + monthLabel(currentMonthDate));
+  // Update eyebrow in header
+  const eyebrow = document.querySelector('.header-eyebrow');
+  if (eyebrow) eyebrow.textContent = 'Budget Foyer · ' + monthLabel(currentMonthDate);
+
+  // prev button: disabled if no history
+  const idx = monthHistory.findIndex(h => h.month === currentMonthDate.month && h.year === currentMonthDate.year);
+  document.getElementById('btn-prev-month').disabled = monthHistory.length === 0 || idx === 0 || (idx === -1 && monthHistory.length === 0);
+
+  // Update planning section title
+  const planTitle = document.querySelector('#view-joint .section-title');
+}
+
+function openNextMonthModal() {
+  document.getElementById('modal-next-month').classList.add('open');
+  document.getElementById('modal-new-solde').focus();
+}
+
+function closeNextMonthModal() {
+  document.getElementById('modal-next-month').classList.remove('open');
+}
+
+function confirmNextMonth() {
+  const newSoldeVal = parseFloat(document.getElementById('modal-new-solde').value);
+  const exceptional = document.getElementById('modal-exceptional').value.trim();
+
+  if (isNaN(newSoldeVal) || newSoldeVal < 0) {
+    document.getElementById('modal-new-solde').style.borderColor = 'var(--rose)';
+    return;
+  }
+  document.getElementById('modal-new-solde').style.borderColor = '';
+
+  // Archive current month
+  const tiffC = state['tiff-contrib'];
+  const evanC = state['evan-contrib'];
+  const caf = state['caf'];
+  const tRev = lists['t-revenus'].reduce((s,it)=>s+getAmount(it),0);
+  const tChg = lists['t-charges'].reduce((s,it)=>s+getAmount(it),0);
+  const eRev = lists['e-revenus'].reduce((s,it)=>s+getAmount(it),0);
+  const eChg = lists['e-charges'].reduce((s,it)=>s+getAmount(it),0);
+
+  const archive = {
+    year: currentMonthDate.year,
+    month: currentMonthDate.month,
+    label: monthLabel(currentMonthDate),
+    soldeDebut: state['solde-joint'],
+    soldeFin: newSoldeVal,
+    epargne: tiffC + evanC + caf,
+    tiffDispo: tRev - tChg,
+    evanDispo: eRev - eChg,
+    exceptional: exceptional || null,
+    mouvements: [...mouvements],
+  };
+  monthHistory.unshift(archive); // plus récent en premier
+
+  // Move to next month
+  currentMonthDate = nextMonthDate(currentMonthDate);
+  state['solde-joint'] = newSoldeVal;
+  mouvements = [];
+
+  // Reset dépenses exceptionnelles dans le planning
+  document.getElementById('modal-new-solde').value = '';
+  document.getElementById('modal-exceptional').value = '';
+  closeNextMonthModal();
+
+  // Update planning card title + content
+  updatePlanningCard();
+  updateMonthNav();
+  renderHistory();
+  renderAll();
+}
+
+function updatePlanningCard() {
+  const planSection = document.querySelector('#view-joint .section-title');
+  // Update the planning month label if we can find it
+  const planningLabel = document.querySelectorAll('#view-joint .section-title');
+  planningLabel.forEach(el => {
+    if (el.textContent.includes('planning détaillé') || el.textContent.includes('2026') || el.textContent.includes('2027')) {
+      el.childNodes[0].textContent = monthLabel(currentMonthDate) + ' — planning détaillé ';
+    }
+  });
+
+  // Update solde de départ row
+  const soldeLigneEl = document.querySelector('#view-joint .expense-row [style*="font-weight:500"]');
+  if (soldeLigneEl) {
+    // find parent row
+  }
+
+  // Recalc planning dans recalcAll
+}
+
+function goMonth(dir) {
+  if (dir === -1 && monthHistory.length > 0) {
+    // Show previous archived month (read-only view would be complex; for now show history section)
+    const histSection = document.getElementById('section-history');
+    histSection.style.display = 'block';
+    histSection.scrollIntoView({ behavior: 'smooth' });
+  }
+}
+
+function renderHistory() {
+  const list = document.getElementById('history-list');
+  const section = document.getElementById('section-history');
+  if (!list) return;
+
+  if (monthHistory.length === 0) {
+    section.style.display = 'none';
+    return;
+  }
+  section.style.display = 'block';
+  list.innerHTML = '';
+
+  monthHistory.forEach((h, i) => {
+    const delta = h.soldeFin - h.soldeDebut;
+    const deltaStr = (delta >= 0 ? '+' : '') + fmt(delta) + ' €';
+    const deltaColor = delta >= 0 ? 'var(--emerald)' : 'var(--rose)';
+
+    const card = document.createElement('div');
+    card.className = 'history-card';
+    card.innerHTML = `
+      <div class="hc-month">${h.label}</div>
+      <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;">
+        <div>
+          <div style="font-size:11px;color:var(--muted);margin-bottom:3px;">Solde début → fin</div>
+          <div class="hc-solde">${fmt(h.soldeDebut)} € → <span style="color:var(--joint);">${fmt(h.soldeFin)} €</span></div>
+          <div class="hc-epargne">📈 Épargne mensuelle : +${fmt(h.epargne)} €</div>
+        </div>
+        <div style="text-align:right;">
+          <div style="font-size:11px;color:var(--muted);margin-bottom:3px;">Variation</div>
+          <div style="font-family:'DM Mono',monospace;font-size:20px;font-weight:500;color:${deltaColor};">${deltaStr}</div>
+        </div>
+      </div>
+      ${h.tiffDispo !== undefined ? `<div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--border);display:flex;gap:16px;flex-wrap:wrap;">
+        <span style="font-size:12px;color:var(--muted);">🐱 Tiffany libre : <span style="color:var(--tiff);font-family:'DM Mono',monospace;">${fmt(h.tiffDispo)} €</span></span>
+        <span style="font-size:12px;color:var(--muted);">🎮 Evan libre : <span style="color:var(--evan);font-family:'DM Mono',monospace;">${fmt(h.evanDispo)} €</span></span>
+      </div>` : ''}
+      ${h.exceptional ? `<div style="margin-top:8px;font-size:12px;color:var(--muted);background:rgba(240,112,112,0.06);border:1px solid rgba(240,112,112,0.12);border-radius:8px;padding:8px 12px;">⚠️ Dépenses exceptionnelles : ${h.exceptional}</div>` : ''}
+      ${h.mouvements && h.mouvements.length > 0 ? `<div style="margin-top:6px;font-size:12px;color:var(--muted);">📋 ${h.mouvements.length} mouvement(s) ponctuel(s) enregistré(s)</div>` : ''}
+    `;
+    list.appendChild(card);
+  });
+}
+
+// Patch recalcAll to use dynamic month for planning title & solde de départ
+const _origRecalcAll = recalcAll;
+
+renderAll();
+updateMonthNav();
+switchView('tiff');
+
+// Firebase listener is started by auth state change
+
+</script>
+</body>
+</html>
